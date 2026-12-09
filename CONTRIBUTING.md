@@ -66,7 +66,7 @@ See `spec/Makefile` and the README. The committed `.xml` must be RFCXML v3
 
 Run `scripts/check.sh` (about 4 s on an Apple-silicon Mac; needs `go`, `uv` and `kramdown-rfc` on PATH). It runs what CI runs on pull requests and main, for every path, except the DCO sign-off check and the non-gating idnits step.
 
-Differences from CI: the script uses the `go` and Ruby on your PATH (CI pins Go 1.22 and Ruby 3.3) and the newest `xml2rfc` through `uv` (Python 3.12, as CI), and it runs the build and implementation checks on every push, while CI runs each only when the paths it watches change.
+Differences from CI: the script uses the `go` and Ruby on your PATH (CI pins Go 1.22 and Ruby 3.3), an unpinned `xml2rfc` through `uv` (Python 3.12, as CI) and `--quiet` for `xml2rfc`, omits `-v` from `go test`, refuses to run while the draft's `.md`, `.xml` or `.txt` has uncommitted changes, and runs the build and implementation checks on every push, while CI filters pushes and pull requests by the `paths` of each workflow.
 
 ## Security
 

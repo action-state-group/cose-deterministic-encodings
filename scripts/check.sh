@@ -9,14 +9,17 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 export PYTHONDONTWRITEBYTECODE=1
 py() { uv run --isolated --no-project --python 3.12 --with xml2rfc "$@"; }
+py_plain() { uv run --isolated --no-project --python 3.12 "$@"; }
 
 # impl.yml: python
-py python vectors/generate.py --check
-py python -m unittest discover -s lib/python -v
+py_plain python vectors/generate.py --check
+py_plain python -m unittest discover -s lib/python -v
 # impl.yml: go
 (cd lib/go && test -z "$(gofmt -l .)" && go vet ./... && go test ./...)
-# build.yml: rebuild the draft and compare with the committed .xml and .txt
+# build.yml compares the committed files, so they must match HEAD, as in the CI checkout
 DRAFT=$(grep '^DRAFT[[:space:]]*=' Makefile | sed 's/^DRAFT[[:space:]]*=[[:space:]]*//')
+git diff --quiet HEAD -- "$DRAFT.md" "$DRAFT.xml" "$DRAFT.txt" || { echo "uncommitted changes in $DRAFT.{md,xml,txt}: commit them first" >&2; exit 1; }
+# build.yml: rebuild the draft and compare with the committed .xml and .txt
 kramdown-rfc "$DRAFT.md" > "$work/.draft.v2.xml"
 py xml2rfc --quiet --v2v3 "$work/.draft.v2.xml" -o "$work/$DRAFT.v3pi.xml"
 sed '/^[[:space:]]*<?line [0-9]*?>[[:space:]]*$/d' "$work/$DRAFT.v3pi.xml" > "$work/$DRAFT.xml"
