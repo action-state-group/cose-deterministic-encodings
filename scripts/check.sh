@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Local check run before every push: the commands the pull_request and main CI jobs run,
-# whatever paths a change touches. Needs go, uv and kramdown-rfc (gem install kramdown-rfc) on PATH.
+# whatever paths a change touches. Needs go, uv and kramdown-rfc 1.7.43 (gem install kramdown-rfc -v 1.7.43) on PATH.
 # Not run here: dco (commit sign-off) and build.yml's idnits step (non-gating in CI).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-command -v kramdown-rfc >/dev/null || { echo "kramdown-rfc not on PATH: gem install kramdown-rfc" >&2; exit 1; }
+command -v kramdown-rfc >/dev/null || { echo "kramdown-rfc not on PATH: gem install kramdown-rfc -v 1.7.43" >&2; exit 1; }
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 export PYTHONDONTWRITEBYTECODE=1
-py() { uv run --isolated --no-project --python 3.12 --with xml2rfc "$@"; }
+py() { uv run --isolated --no-project --python 3.12 --with xml2rfc==3.35.0 "$@"; }
 py_plain() { uv run --isolated --no-project --python 3.12 "$@"; }
 
 # impl.yml: python
